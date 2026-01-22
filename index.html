@@ -1,1139 +1,256 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Orçamento Familiar</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 10px;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            overflow: hidden;
-        }
-
-        header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px;
-            text-align: center;
-        }
-
-        header h1 {
-            font-size: 28px;
-            margin-bottom: 5px;
-        }
-
-        header p {
-            font-size: 14px;
-            opacity: 0.9;
-        }
-
-        .mes-selector {
-            background: white;
-            padding: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            border-bottom: 2px solid #f0f0f0;
-        }
-
-        .mes-selector label {
-            font-weight: 600;
-            color: #333;
-        }
-
-        .mes-selector input {
-            padding: 8px 12px;
-            border: 2px solid #667eea;
-            border-radius: 8px;
-            font-size: 16px;
-        }
-
-        .tabs {
-            display: flex;
-            background: #f8f9fa;
-            border-bottom: 2px solid #e0e0e0;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .tab {
-            flex: 1;
-            min-width: 120px;
-            padding: 15px 10px;
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-            color: #666;
-            transition: all 0.3s;
-            border-bottom: 3px solid transparent;
-        }
-
-        .tab:hover {
-            background: #e9ecef;
-        }
-
-        .tab.active {
-            color: #667eea;
-            background: white;
-            border-bottom: 3px solid #667eea;
-        }
-
-        .content {
-            padding: 20px;
-            min-height: 400px;
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-            animation: fadeIn 0.3s;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .dashboard-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .card {
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-
-        .card h3 {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .card .value {
-            font-size: 32px;
-            font-weight: bold;
-            color: #333;
-        }
-
-        .card.receita {
-            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
-        }
-
-        .card.receita .value {
-            color: #059669;
-        }
-
-        .card.despesa {
-            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
-        }
-
-        .card.despesa .value {
-            color: #dc2626;
-        }
-
-        .card.saldo {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        }
-
-        .card.saldo h3,
-        .card.saldo .value {
-            color: white;
-        }
-
-        .card.saldo.positivo {
-            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
-        }
-
-        .card.saldo.negativo {
-            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 600;
-            color: #333;
-        }
-
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 16px;
-            transition: border 0.3s;
-        }
-
-        .form-group input:focus,
-        .form-group select:focus,
-        .form-group textarea:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-        }
-
-        .btn {
-            padding: 12px 24px;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-align: center;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .btn-success {
-            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
-            color: #333;
-        }
-
-        .btn-danger {
-            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-            color: white;
-        }
-
-        .btn-secondary {
-            background: #6c757d;
-            color: white;
-        }
-
-        .btn-block {
-            width: 100%;
-            margin-top: 10px;
-        }
-
-        .list-item {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-left: 4px solid #667eea;
-        }
-
-        .list-item.receita {
-            border-left-color: #059669;
-            background: #f0fdf4;
-        }
-
-        .list-item.despesa {
-            border-left-color: #dc2626;
-            background: #fef2f2;
-        }
-
-        .list-item-info {
-            flex: 1;
-        }
-
-        .list-item-info .title {
-            font-weight: 600;
-            font-size: 16px;
-            margin-bottom: 5px;
-        }
-
-        .list-item-info .subtitle {
-            font-size: 14px;
-            color: #666;
-        }
-
-        .list-item-value {
-            font-size: 20px;
-            font-weight: bold;
-            margin-right: 15px;
-        }
-
-        .list-item.receita .list-item-value {
-            color: #059669;
-        }
-
-        .list-item.despesa .list-item-value {
-            color: #dc2626;
-        }
-
-        .btn-delete {
-            background: #dc2626;
-            color: white;
-            border: none;
-            padding: 8px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .btn-delete:hover {
-            background: #b91c1c;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 40px 20px;
-            color: #999;
-        }
-
-        .empty-state svg {
-            width: 80px;
-            height: 80px;
-            margin-bottom: 15px;
-            opacity: 0.5;
-        }
-
-        .filters {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-
-        .filters h4 {
-            margin-bottom: 10px;
-            color: #333;
-        }
-
-        .total-box {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px;
-            border-radius: 12px;
-            text-align: center;
-            margin-top: 20px;
-            font-size: 24px;
-            font-weight: bold;
-        }
-
-        .total-box.receita {
-            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
-            color: #333;
-        }
-
-        .total-box.despesa {
-            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-            color: white;
-        }
-
-        .alert {
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            border-left: 4px solid;
-        }
-
-        .alert-warning {
-            background: #fef3c7;
-            border-left-color: #f59e0b;
-            color: #92400e;
-        }
-
-        .action-buttons {
-            display: flex;
-            gap: 10px;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-
-        .action-buttons .btn {
-            flex: 1;
-            min-width: 150px;
-        }
-
-        @media (max-width: 768px) {
-            header h1 {
-                font-size: 22px;
-            }
-
-            .tabs {
-                font-size: 12px;
-            }
-
-            .tab {
-                min-width: 100px;
-                padding: 12px 8px;
-                font-size: 12px;
-            }
-
-            .dashboard-cards {
-                grid-template-columns: 1fr;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .list-item {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .list-item-value {
-                margin-top: 10px;
-                margin-right: 0;
-            }
-
-            .action-buttons {
-                flex-direction: column;
-            }
-
-            .action-buttons .btn {
-                width: 100%;
-            }
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-content {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            max-width: 400px;
-            width: 90%;
-            text-align: center;
-        }
-
-        .modal-content h3 {
-            margin-bottom: 15px;
-            color: #333;
-        }
-
-        .modal-buttons {
-            display: flex;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        .modal-buttons .btn {
-            flex: 1;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <title>Orçamento Familiar</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #1e40af;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      background: #e5e7eb;
+      padding: 10px;
+      flex-wrap: wrap;
+    }
+
+    nav button {
+      padding: 10px 15px;
+      border: none;
+      background: #2563eb;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    nav button:hover {
+      background: #1d4ed8;
+    }
+
+    main {
+      padding: 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    section {
+      display: none;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    section.active {
+      display: block;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+    }
+
+    button.salvar {
+      margin-top: 15px;
+      width: 100%;
+      padding: 12px;
+      background: #16a34a;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button.salvar:hover {
+      background: #15803d;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5f9;
+    }
+
+    .saldo {
+      font-size: 1.3em;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>💰 Orçamento Familiar</h1>
-            <p>Controle suas finanças de forma simples e eficiente</p>
-        </header>
 
-        <div class="mes-selector">
-            <label>📅 Mês:</label>
-            <input type="month" id="mesAtual" />
-        </div>
+<header>
+  <h1>💰 Orçamento Familiar</h1>
+</header>
 
-        <div class="tabs">
-            <button class="tab active" data-tab="dashboard">📊 Dashboard</button>
-            <button class="tab" data-tab="plan-receitas">💰 Plan. Receitas</button>
-            <button class="tab" data-tab="plan-despesas">💸 Plan. Despesas</button>
-            <button class="tab" data-tab="lanc-receitas">💵 Lanç. Receitas</button>
-            <button class="tab" data-tab="lanc-despesas">💳 Lanç. Despesas</button>
-            <button class="tab" data-tab="acompanhamento">📋 Acompanhamento</button>
-        </div>
+<nav>
+  <button onclick="mostrarTela('inicio')">Início</button>
+  <button onclick="mostrarTela('receitas')">Receitas</button>
+  <button onclick="mostrarTela('despesas')">Despesas</button>
+  <button onclick="mostrarTela('resumo')">Resumo</button>
+</nav>
 
-        <div class="content">
-            <!-- DASHBOARD -->
-            <div class="tab-content active" id="dashboard">
-                <div class="dashboard-cards">
-                    <div class="card receita">
-                        <h3>Receitas Planejadas</h3>
-                        <div class="value" id="totalReceitasPlan">R$ 0,00</div>
-                    </div>
-                    <div class="card receita">
-                        <h3>Receitas Reais</h3>
-                        <div class="value" id="totalReceitasReal">R$ 0,00</div>
-                    </div>
-                    <div class="card despesa">
-                        <h3>Despesas Planejadas</h3>
-                        <div class="value" id="totalDespesasPlan">R$ 0,00</div>
-                    </div>
-                    <div class="card despesa">
-                        <h3>Despesas Reais</h3>
-                        <div class="value" id="totalDespesasReal">R$ 0,00</div>
-                    </div>
-                    <div class="card saldo" id="saldoPlanCard">
-                        <h3>Saldo Planejado</h3>
-                        <div class="value" id="saldoPlan">R$ 0,00</div>
-                    </div>
-                    <div class="card saldo" id="saldoRealCard">
-                        <h3>Saldo Real</h3>
-                        <div class="value" id="saldoReal">R$ 0,00</div>
-                    </div>
-                </div>
-                <div id="alertaContainer"></div>
-                <div class="action-buttons">
-                    <button class="btn btn-secondary" onclick="exportarCSV()">📥 Exportar CSV</button>
-                    <button class="btn btn-danger" onclick="confirmarLimparDados()">🗑️ Limpar Mês</button>
-                </div>
-            </div>
+<main>
 
-            <!-- PLANEJAMENTO RECEITAS -->
-            <div class="tab-content" id="plan-receitas">
-                <h2 style="margin-bottom: 20px;">💰 Planejamento de Receitas</h2>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Descrição</label>
-                        <input type="text" id="planRecDescricao" placeholder="Ex: Salário 01" />
-                    </div>
-                    <div class="form-group">
-                        <label>Valor</label>
-                        <input type="number" id="planRecValor" placeholder="0,00" step="0.01" />
-                    </div>
-                    <div class="form-group">
-                        <label>Responsável</label>
-                        <select id="planRecResponsavel">
-                            <option value="André">André</option>
-                            <option value="Heloisa">Heloisa</option>
-                        </select>
-                    </div>
-                </div>
-                <button class="btn btn-success btn-block" onclick="adicionarReceitaPlan()">+ Adicionar Receita Planejada</button>
-                <div id="listaReceitasPlan"></div>
-                <div class="total-box receita" id="totalReceitasPlanBox">Total: R$ 0,00</div>
-            </div>
+  <section id="inicio" class="active">
+    <h2>Bem-vindo</h2>
+    <p>Use o menu acima para lançar receitas, despesas e acompanhar o saldo familiar.</p>
+  </section>
 
-            <!-- PLANEJAMENTO DESPESAS -->
-            <div class="tab-content" id="plan-despesas">
-                <h2 style="margin-bottom: 20px;">💸 Planejamento de Despesas</h2>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Categoria</label>
-                        <select id="planDespCategoria">
-                            <option value="Obrigações">Obrigações</option>
-                            <option value="Casa">Casa</option>
-                            <option value="Saúde">Saúde</option>
-                            <option value="Filhas">Filhas</option>
-                            <option value="Escola">Escola</option>
-                            <option value="Transporte">Transporte</option>
-                            <option value="Lazer">Lazer</option>
-                            <option value="Outros">Outros</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Descrição</label>
-                        <input type="text" id="planDespDescricao" placeholder="Ex: Aluguel" />
-                    </div>
-                    <div class="form-group">
-                        <label>Valor</label>
-                        <input type="number" id="planDespValor" placeholder="0,00" step="0.01" />
-                    </div>
-                    <div class="form-group">
-                        <label>Responsável</label>
-                        <select id="planDespResponsavel">
-                            <option value="André">André</option>
-                            <option value="Heloisa">Heloisa</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Observação (opcional)</label>
-                    <textarea id="planDespObs" rows="2" placeholder="Informações adicionais..."></textarea>
-                </div>
-                <button class="btn btn-success btn-block" onclick="adicionarDespesaPlan()">+ Adicionar Despesa Planejada</button>
-                <div id="listaDespesasPlan"></div>
-                <div class="total-box despesa" id="totalDespesasPlanBox">Total: R$ 0,00</div>
-            </div>
+  <section id="receitas">
+    <h2>Lançar Receita</h2>
 
-            <!-- LANÇAMENTO RECEITAS -->
-            <div class="tab-content" id="lanc-receitas">
-                <h2 style="margin-bottom: 20px;">💵 Lançamento de Receitas</h2>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Descrição</label>
-                        <input type="text" id="lancRecDescricao" placeholder="Ex: Salário recebido" />
-                    </div>
-                    <div class="form-group">
-                        <label>Valor</label>
-                        <input type="number" id="lancRecValor" placeholder="0,00" step="0.01" />
-                    </div>
-                    <div class="form-group">
-                        <label>Data</label>
-                        <input type="date" id="lancRecData" />
-                    </div>
-                    <div class="form-group">
-                        <label>Responsável</label>
-                        <select id="lancRecResponsavel">
-                            <option value="André">André</option>
-                            <option value="Heloisa">Heloisa</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Observação (opcional)</label>
-                    <textarea id="lancRecObs" rows="2" placeholder="Informações adicionais..."></textarea>
-                </div>
-                <button class="btn btn-success btn-block" onclick="adicionarReceitaReal()">+ Lançar Receita</button>
-                <div id="listaReceitasReal"></div>
-                <div class="total-box receita" id="totalReceitasRealBox">Total: R$ 0,00</div>
-            </div>
+    <label>Descrição</label>
+    <input id="receitaDescricao">
 
-            <!-- LANÇAMENTO DESPESAS -->
-            <div class="tab-content" id="lanc-despesas">
-                <h2 style="margin-bottom: 20px;">💳 Lançamento de Despesas</h2>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Categoria</label>
-                        <select id="lancDespCategoria">
-                            <option value="Obrigações">Obrigações</option>
-                            <option value="Casa">Casa</option>
-                            <option value="Saúde">Saúde</option>
-                            <option value="Filhas">Filhas</option>
-                            <option value="Escola">Escola</option>
-                            <option value="Transporte">Transporte</option>
-                            <option value="Lazer">Lazer</option>
-                            <option value="Outros">Outros</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Descrição</label>
-                        <input type="text" id="lancDespDescricao" placeholder="Ex: Supermercado" />
-                    </div>
-                    <div class="form-group">
-                        <label>Valor</label>
-                        <input type="number" id="lancDespValor" placeholder="0,00" step="0.01" />
-                    </div>
-                    <div class="form-group">
-                        <label>Data</label>
-                        <input type="date" id="lancDespData" />
-                    </div>
-                    <div class="form-group">
-                        <label>Responsável</label>
-                        <select id="lancDespResponsavel">
-                            <option value="André">André</option>
-                            <option value="Heloisa">Heloisa</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Observação (opcional)</label>
-                    <textarea id="lancDespObs" rows="2" placeholder="Informações adicionais..."></textarea>
-                </div>
-                <button class="btn btn-success btn-block" onclick="adicionarDespesaReal()">+ Lançar Despesa</button>
-                <div id="listaDespesasReal"></div>
-                <div class="total-box despesa" id="totalDespesasRealBox">Total: R$ 0,00</div>
-            </div>
+    <label>Valor</label>
+    <input id="receitaValor" type="number">
 
-            <!-- ACOMPANHAMENTO -->
-            <div class="tab-content" id="acompanhamento">
-                <h2 style="margin-bottom: 20px;">📋 Acompanhamento</h2>
-                <div class="filters">
-                    <h4>Filtros</h4>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Tipo</label>
-                            <select id="filtroTipo" onchange="filtrarAcompanhamento()">
-                                <option value="todos">Todos</option>
-                                <option value="receita">Receitas</option>
-                                <option value="despesa">Despesas</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Categoria</label>
-                            <select id="filtroCategoria" onchange="filtrarAcompanhamento()">
-                                <option value="todas">Todas</option>
-                                <option value="Obrigações">Obrigações</option>
-                                <option value="Casa">Casa</option>
-                                <option value="Saúde">Saúde</option>
-                                <option value="Filhas">Filhas</option>
-                                <option value="Escola">Escola</option>
-                                <option value="Transporte">Transporte</option>
-                                <option value="Lazer">Lazer</option>
-                                <option value="Outros">Outros</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Responsável</label>
-                            <select id="filtroResponsavel" onchange="filtrarAcompanhamento()">
-                                <option value="todos">Todos</option>
-                                <option value="André">André</option>
-                                <option value="Heloisa">Heloisa</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                <div id="listaAcompanhamento"></div>
-            </div>
-        </div>
-    </div>
+    <label>Responsável</label>
+    <select id="receitaResponsavel">
+      <option>Andre</option>
+      <option>Heloisa</option>
+    </select>
 
-    <!-- MODAL DE CONFIRMAÇÃO -->
-    <div class="modal" id="modalConfirmacao">
-        <div class="modal-content">
-            <h3>⚠️ Confirmação</h3>
-            <p>Tem certeza que deseja limpar todos os dados do mês atual?</p>
-            <p style="color: #dc2626; font-weight: bold; margin-top: 10px;">Esta ação não pode ser desfeita!</p>
-            <div class="modal-buttons">
-                <button class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
-                <button class="btn btn-danger" onclick="limparDadosMes()">Confirmar</button>
-            </div>
-        </div>
-    </div>
+    <button class="salvar" onclick="adicionarReceita()">Salvar Receita</button>
 
-    <script>
-        // Variáveis globais
-        let mesAtual = new Date().toISOString().slice(0, 7);
-        let dados = {
-            receitasPlan: [],
-            despesasPlan: [],
-            receitasReal: [],
-            despesasReal: []
-        };
+    <table id="tabelaReceitas"></table>
+  </section>
 
-        // Inicialização
-        document.addEventListener('DOMContentLoaded', function() {
-            carregarDados();
-            document.getElementById('mesAtual').value = mesAtual;
-            document.getElementById('mesAtual').addEventListener('change', function(e) {
-                mesAtual = e.target.value;
-                atualizarInterface();
-            });
-            
-            // Data padrão para lançamentos
-            const hoje = new Date().toISOString().slice(0, 10);
-            document.getElementById('lancRecData').value = hoje;
-            document.getElementById('lancDespData').value = hoje;
-            
-            // Tabs
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.addEventListener('click', function() {
-                    const tabName = this.dataset.tab;
-                    mudarTab(tabName);
-                });
-            });
-            
-            atualizarInterface();
-        });
+  <section id="despesas">
+    <h2>Lançar Despesa</h2>
 
-        // Mudança de tabs
-        function mudarTab(tabName) {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
-            document.getElementById(tabName).classList.add('active');
-            
-            if (tabName === 'acompanhamento') {
-                filtrarAcompanhamento();
-            }
-        }
+    <label>Descrição</label>
+    <input id="despesaDescricao">
 
-        // LocalStorage
-        function salvarDados() {
-            localStorage.setItem('orcamentoFamiliar', JSON.stringify(dados));
-        }
+    <label>Valor</label>
+    <input id="despesaValor" type="number">
 
-        function carregarDados() {
-            const dadosSalvos = localStorage.getItem('orcamentoFamiliar');
-            if (dadosSalvos) {
-                dados = JSON.parse(dadosSalvos);
-            }
-        }
+    <label>Categoria</label>
+    <select id="despesaCategoria">
+      <option>Casa</option>
+      <option>Saúde</option>
+      <option>Filhas</option>
+      <option>Escola</option>
+      <option>Transporte</option>
+      <option>Obrigações</option>
+    </select>
 
-        // Adicionar receita planejada
-        function adicionarReceitaPlan() {
-            const descricao = document.getElementById('planRecDescricao').value.trim();
-            const valor = parseFloat(document.getElementById('planRecValor').value);
-            const responsavel = document.getElementById('planRecResponsavel').value;
-            
-            if (!descricao || !valor || valor <= 0) {
-                alert('Por favor, preencha todos os campos corretamente!');
-                return;
-            }
-            
-            dados.receitasPlan.push({
-                id: Date.now(),
-                mes: mesAtual,
-                descricao,
-                valor,
-                responsavel
-            });
-            
-            salvarDados();
-            limparFormulario('planRec');
-            atualizarInterface();
-        }
+    <label>Responsável</label>
+    <select id="despesaResponsavel">
+      <option>Andre</option>
+      <option>Heloisa</option>
+    </select>
 
-        // Adicionar despesa planejada
-        function adicionarDespesaPlan() {
-            const categoria = document.getElementById('planDespCategoria').value;
-            const descricao = document.getElementById('planDespDescricao').value.trim();
-            const valor = parseFloat(document.getElementById('planDespValor').value);
-            const responsavel = document.getElementById('planDespResponsavel').value;
-            const obs = document.getElementById('planDespObs').value.trim();
-            
-            if (!descricao || !valor || valor <= 0) {
-                alert('Por favor, preencha todos os campos corretamente!');
-                return;
-            }
-            
-            dados.despesasPlan.push({
-                id: Date.now(),
-                mes: mesAtual,
-                categoria,
-                descricao,
-                valor,
-                responsavel,
-                obs
-            });
-            
-            salvarDados();
-            limparFormulario('planDesp');
-            atualizarInterface();
-        }
+    <button class="salvar" onclick="adicionarDespesa()">Salvar Despesa</button>
 
-        // Adicionar receita real
-        function adicionarReceitaReal() {
-            const descricao = document.getElementById('lancRecDescricao').value.trim();
-            const valor = parseFloat(document.getElementById('lancRecValor').value);
-            const data = document.getElementById('lancRecData').value;
-            const responsavel = document.getElementById('lancRecResponsavel').value;
-            const obs = document.getElementById('lancRecObs').value.trim();
-            
-            if (!descricao || !valor || valor <= 0 || !data) {
-                alert('Por favor, preencha todos os campos corretamente!');
-                return;
-            }
-            
-            dados.receitasReal.push({
-                id: Date.now(),
-                descricao,
-                valor,
-                data
-salvarDados();
-        limparFormulario('lancRec');
-        atualizarInterface();
-    }
+    <table id="tabelaDespesas"></table>
+  </section>
 
-    // Adicionar despesa real
-    function adicionarDespesaReal() {
-        const categoria = document.getElementById('lancDespCategoria').value;
-        const descricao = document.getElementById('lancDespDescricao').value.trim();
-        const valor = parseFloat(document.getElementById('lancDespValor').value);
-        const data = document.getElementById('lancDespData').value;
-        const responsavel = document.getElementById('lancDespResponsavel').value;
-        const obs = document.getElementById('lancDespObs').value.trim();
-        
-        if (!descricao || !valor || valor <= 0 || !data) {
-            alert('Por favor, preencha todos os campos corretamente!');
-            return;
-        }
-        
-        dados.despesasReal.push({
-            id: Date.now(),
-            categoria,
-            descricao,
-            valor,
-            data,
-            responsavel,
-            obs
-        });
-        
-        salvarDados();
-        limparFormulario('lancDesp');
-        atualizarInterface();
-    }
+  <section id="resumo">
+    <h2>Resumo Financeiro</h2>
+    <div class="saldo" id="saldoFinal"></div>
+  </section>
 
-    // Remover item
-    function removerItem(tipo, id) {
-        if (confirm('Deseja realmente excluir este item?')) {
-            dados[tipo] = dados[tipo].filter(item => item.id !== id);
-            salvarDados();
-            atualizarInterface();
-        }
-    }
+</main>
 
-    // Limpar formulário
-    function limparFormulario(tipo) {
-        if (tipo === 'planRec') {
-            document.getElementById('planRecDescricao').value = '';
-            document.getElementById('planRecValor').value = '';
-        } else if (tipo === 'planDesp') {
-            document.getElementById('planDespDescricao').value = '';
-            document.getElementById('planDespValor').value = '';
-            document.getElementById('planDespObs').value = '';
-        } else if (tipo === 'lancRec') {
-            document.getElementById('lancRecDescricao').value = '';
-            document.getElementById('lancRecValor').value = '';
-            document.getElementById('lancRecObs').value = '';
-            document.getElementById('lancRecData').value = new Date().toISOString().slice(0, 10);
-        } else if (tipo === 'lancDesp') {
-            document.getElementById('lancDespDescricao').value = '';
-            document.getElementById('lancDespValor').value = '';
-            document.getElementById('lancDespObs').value = '';
-            document.getElementById('lancDespData').value = new Date().toISOString().slice(0, 10);
-        }
-    }
+<script>
+  let dados = {
+    receitas: [],
+    despesas: []
+  };
 
-    // Calcular totais
-    function calcularTotais() {
-        const recPlan = dados.receitasPlan.filter(r => r.mes === mesAtual).reduce((sum, r) => sum + r.valor, 0);
-        const despPlan = dados.despesasPlan.filter(d => d.mes === mesAtual).reduce((sum, d) => sum + d.valor, 0);
-        const recReal = dados.receitasReal.filter(r => r.data.startsWith(mesAtual)).reduce((sum, r) => sum + r.valor, 0);
-        const despReal = dados.despesasReal.filter(d => d.data.startsWith(mesAtual)).reduce((sum, d) => sum + d.valor, 0);
-        
-        return {
-            receitasPlan: recPlan,
-            despesasPlan: despPlan,
-            receitasReal: recReal,
-            despesasReal: despReal,
-            saldoPlan: recPlan - despPlan,
-            saldoReal: recReal - despReal
-        };
-    }
+  function salvarDados() {
+    localStorage.setItem("orcamentoFamiliar", JSON.stringify(dados));
+  }
 
-    // Formatar moeda
-    function formatarMoeda(valor) {
-        return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
+  function carregarDados() {
+    const salvo = localStorage.getItem("orcamentoFamiliar");
+    if (salvo) dados = JSON.parse(salvo);
+  }
 
-    // Atualizar interface
-    function atualizarInterface() {
-        const totais = calcularTotais();
-        
-        // Dashboard
-        document.getElementById('totalReceitasPlan').textContent = formatarMoeda(totais.receitasPlan);
-        document.getElementById('totalReceitasReal').textContent = formatarMoeda(totais.receitasReal);
-        document.getElementById('totalDespesasPlan').textContent = formatarMoeda(totais.despesasPlan);
-        document.getElementById('totalDespesasReal').textContent = formatarMoeda(totais.despesasReal);
-        document.getElementById('saldoPlan').textContent = formatarMoeda(totais.saldoPlan);
-        document.getElementById('saldoReal').textContent = formatarMoeda(totais.saldoReal);
-        
-        // Cores dos saldos
-        const saldoPlanCard = document.getElementById('saldoPlanCard');
-        saldoPlanCard.classList.remove('positivo', 'negativo');
-        saldoPlanCard.classList.add(totais.saldoPlan >= 0 ? 'positivo' : 'negativo');
-        
-        const saldoRealCard = document.getElementById('saldoRealCard');
-        saldoRealCard.classList.remove('positivo', 'negativo');
-        saldoRealCard.classList.add(totais.saldoReal >= 0 ? 'positivo' : 'negativo');
-        
-        // Alerta
-        const alertaContainer = document.getElementById('alertaContainer');
-        if (totais.despesasReal > totais.despesasPlan && totais.despesasPlan > 0) {
-            alertaContainer.innerHTML = `
-                <div class="alert alert-warning">
-                    <strong>⚠️ Atenção!</strong> Suas despesas reais ultrapassaram o planejado em ${formatarMoeda(totais.despesasReal - totais.despesasPlan)}!
-                </div>
-            `;
-        } else {
-            alertaContainer.innerHTML = '';
-        }
-        
-        // Listas
-        renderizarLista('receitasPlan', 'listaReceitasPlan', 'receita');
-        renderizarLista('despesasPlan', 'listaDespesasPlan', 'despesa');
-        renderizarLista('receitasReal', 'listaReceitasReal', 'receita');
-        renderizarLista('despesasReal', 'listaDespesasReal', 'despesa');
-        
-        // Totais
-        document.getElementById('totalReceitasPlanBox').textContent = 'Total: ' + formatarMoeda(totais.receitasPlan);
-        document.getElementById('totalDespesasPlanBox').textContent = 'Total: ' + formatarMoeda(totais.despesasPlan);
-        document.getElementById('totalReceitasRealBox').textContent = 'Total: ' + formatarMoeda(totais.receitasReal);
-        document.getElementById('totalDespesasRealBox').textContent = 'Total: ' + formatarMoeda(totais.despesasReal);
-    }
+  function mostrarTela(id) {
+    document.querySelectorAll("section").forEach(sec => sec.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    atualizarTabelas();
+  }
 
-    // Renderizar lista
-    function renderizarLista(tipo, containerId, classe) {
-        const container = document.getElementById(containerId);
-        let items = dados[tipo];
-        
-        if (tipo.includes('Plan')) {
-            items = items.filter(item => item.mes === mesAtual);
-        } else {
-            items = items.filter(item => item.data.startsWith(mesAtual));
-        }
-        
-        if (items.length === 0) {
-            container.innerHTML = '<div class="empty-state">Nenhum lançamento encontrado</div>';
-            return;
-        }
-        
-        container.innerHTML = items.map(item => {
-            let subtitle = item.responsavel;
-            if (item.categoria) subtitle += ' • ' + item.categoria;
-            if (item.data) subtitle += ' • ' + new Date(item.data + 'T00:00:00').toLocaleDateString('pt-BR');
-            if (item.obs) subtitle += ' • ' + item.obs;
-            
-            return `
-                <div class="list-item ${classe}">
-                    <div class="list-item-info">
-                        <div class="title">${item.descricao}</div>
-                        <div class="subtitle">${subtitle}</div>
-                    </div>
-                    <div class="list-item-value">${formatarMoeda(item.valor)}</div>
-                    <button class="btn-delete" onclick="removerItem('${tipo}', ${item.id})">🗑️</button>
-                </div>
-            `;
-        }).join('');
-    }
-
-    // Filtrar acompanhamento
-    function filtrarAcompanhamento() {
-        const tipo = document.getElementById('filtroTipo').value;
-        const categoria = document.getElementById('filtroCategoria').value;
-        const responsavel = document.getElementById('filtroResponsavel').value;
-        
-        let items = [];
-        
-        if (tipo === 'todos' || tipo === 'receita') {
-            items = items.concat(dados.receitasReal.filter(r => r.data.startsWith(mesAtual)).map(r => ({
-                ...r,
-                tipo: 'receita'
-            })));
-        }
-        
-        if (tipo === 'todos' || tipo === 'despesa') {
-            items = items.concat(dados.despesasReal.filter(d => d.data.startsWith(mesAtual)).map(d => ({
-                ...d,
-                tipo: 'despesa'
-            })));
-        }
-        
-        if (categoria !== 'todas') {
-            items = items.filter(item => item.categoria === categoria);
-        }
-        
-        if (responsavel !== 'todos') {
-            items = items.filter(item => item.responsavel === responsavel);
-        }
-        
-        items.sort((a, b) => new Date(b.data) - new Date(a.data));
-        
-        const container = document.getElementById('listaAcompanhamento');
-        
-        if (items.length === 0) {
-            container.innerHTML = '<div class="empty-state">Nenhum lançamento encontrado com os filtros selecionados</div>';
-            return;
-        }
-        
-        container.innerHTML = items.map(item => {
-            let subtitle = item.responsavel + ' • ' + new Date(item.data + 'T00:00:00').toLocaleDateString('pt-BR');
-            if (item.categoria) subtitle += ' • ' + item.categoria;
-            if (item.obs) subtitle += ' • ' + item.obs;
-            
-            return `
-                <div class="list-item ${item.tipo}">
-                    <div class="list-item-info">
-                        <div class="title">${item.descricao}</div>
-                        <div class="subtitle">${subtitle}</div>
-                    </div>
-                    <div class="list-item-value">${formatarMoeda(item.valor)}</div>
-                    <button class="btn-delete" onclick="removerItem('${item.tipo === 'receita' ? 'receitasReal' : 'despesasReal'}', ${item.id})">🗑️</button>
-                </div>
-            `;
-        }).join('');
-    }
-
-    // Confirmar limpar dados
-    function confirmarLimparDados() {
-        document.getElementById('modalConfirmacao').classList.add('active');
-    }
-
-    function fecharModal() {
-        document.getElementById('modalConfirmacao').classList.remove('active');
-    }
-
-    // Limpar dados do mês
-    function limparDadosMes() {
-        dados.receitasPlan = dados.receitasPlan.filter(r => r.mes !== mesAtual);
-        dados.despesasPlan = dados.despesasPlan.filter(d => d.mes !== mesAtual);
-        dados.receitasReal = dados.receitasReal.filter(r => !r.data.startsWith(mesAtual));
-        dados.despesasReal = dados.despesasReal.filter(d => !d.data.startsWith(mesAtual));
-        
-        salvarDados();
-        fecharModal();
-        atualizarInterface();
-        alert('Dados do mês limpos com sucesso!');
-    }
-
-    // Exportar CSV
-    function exportarCSV() {
-        let csv = 'Tipo;Categoria;Descrição;Valor;Data/Mês;Responsável;Observação\n';
-        
-        dados.receitasPlan.filter(r => r.mes === mesAtual).forEach(r => {
-            csv += `Receita Planejada;;${r.descricao};${r.valor};${r.mes};${r.responsavel};\n`;
-        });
-        
-        dados.despesasPlan.filter(d => d.mes === mesAtual).forEach(d => {
-            csv += `Despesa Planejada;${d.categoria};${d.descricao};${d.valor};${d.mes};${d.responsavel};${d.obs || ''}\n`;
-        });
-        
-        dados.receitasReal.filter(r => r.data.startsWith(mesAtual)).forEach(r => {
-            csv += `Receita Real;;${r.descricao};${r.valor};${r.data};${r.responsavel};${r.obs || ''}\n`;
-        });
-        
-        dados.despesasReal.filter(d => d.data.startsWith(mesAtual)).forEach(d => {
-            csv += `Despesa Real;${d.categoria};${d.descricao};${d.valor};${d.data};${d.responsavel};${d.obs || ''}\n`;
-        });
-        
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `orcamento_${mesAtual}.csv`;
-        link.click();
+  function adicionarReceita() {
+    dados.receitas.push({
+      descricao: receitaDescricao.value,
+      valor: Number(receitaValor.value),
+      responsavel: receitaResponsavel.value
     });
+    salvarDados();
+    atualizarTabelas();
+  }
+
+  function adicionarDespesa() {
+    dados.despesas.push({
+      descricao: despesaDescricao.value,
+      valor: Number(despesaValor.value),
+      categoria: despesaCategoria.value,
+      responsavel: despesaResponsavel.value
+    });
+    salvarDados();
+    atualizarTabelas();
+  }
+
+  function atualizarTabelas() {
+    let totalReceitas = 0;
+    let totalDespesas = 0;
+
+    tabelaReceitas.innerHTML = "<tr><th>Descrição</th><th>Valor</th><th>Resp.</th></tr>";
+    dados.receitas.forEach(r => {
+      totalReceitas += r.valor;
+      tabelaReceitas.innerHTML += `<tr><td>${r.descricao}</td><td>R$ ${r.valor}</td><td>${r.responsavel}</td></tr>`;
+    });
+
+    tabelaDespesas.innerHTML = "<tr><th>Descrição</th><th>Valor</th><th>Categoria</th><th>Resp.</th></tr>";
+    dados.despesas.forEach(d => {
+      totalDespesas += d.valor;
+      tabelaDespesas.innerHTML += `<tr><td>${d.descricao}</td><td>R$ ${d.valor}</td><td>${d.categoria}</td><td>${d.responsavel}</td></tr>`;
+    });
+
+    saldoFinal.innerText = `Saldo: R$ ${totalReceitas - totalDespesas}`;
+  }
+
+  carregarDados();
+  atualizarTabelas();
 </script>
 
 </body>
